@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In | ShikshaFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --blue:   #2a68c0;
+    --green:  #4CAF50;
+    --light:  #f5f7fa;
+    --dark:   #333;
+    --muted:  #777;
+    --radius: 14px;
+    --shadow: 0 20px 50px rgba(0,0,0,0.14);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--light);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* ── CARD ── */
+.auth-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 800px;
+    max-width: 100%;
+    min-height: 520px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ── FORM CONTAINERS ── */
+.form-panel {
+    position: absolute;
+    top: 0; height: 100%;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.65s ease-in-out;
+}
+
+/* Sign-In: starts on the left */
+.panel-signin {
+    left: 0;
+    z-index: 2;
+    opacity: 1;
+}
+.auth-card.signup-mode .panel-signin {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Sign-Up: starts BEHIND the overlay on the right */
+.panel-signup {
+    left: 50%;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+}
+.auth-card.signup-mode .panel-signup {
+    z-index: 5;
+    opacity: 1;
+    pointer-events: all;
+    animation: fadeIn 0.65s ease-in-out;
+}
+@keyframes fadeIn {
+    0%,49% { opacity: 0; }
+    50%,100% { opacity: 1; }
+}
+
+/* ── INNER FORM ── */
+form {
+    width: 100%;
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+form h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 4px;
+}
+form p.subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 18px;
+}
+form input {
+    width: 100%;
+    padding: 11px 14px;
+    margin: 5px 0;
+    background: #eee;
+    border: 1.5px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--dark);
+    transition: all 0.3s;
+}
+form input:focus {
+    outline: none;
+    border-color: var(--blue);
+    background: #fff;
+}
+form a.link {
+    font-size: 12px;
+    color: var(--blue);
+    text-decoration: none;
+    margin: 6px 0;
+    transition: color 0.2s;
+}
+form a.link:hover { color: var(--green); }
+
+.msg {
+    font-size: 12px;
+    min-height: 18px;
+    width: 100%;
+    text-align: center;
+    margin: 4px 0;
+    color: red;
+    font-weight: 600;
+}
+
+.btn {
+    margin-top: 10px;
+    padding: 11px 42px;
+    border-radius: 20px;
+    border: 2px solid var(--blue);
+    background: var(--blue);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn:hover { background: #1f55a8; border-color: #1f55a8; }
+.btn:active { transform: scale(0.97); }
+
+.mobile-switch {
+    display: none;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 14px;
+}
+.mobile-switch a { color: var(--blue); text-decoration: none; font-weight: 700; }
+
+/* ── OVERLAY ── */
+.overlay-wrap {
+    position: absolute;
+    top: 0; left: 50%;
+    width: 50%; height: 100%;
+    overflow: hidden;
+    z-index: 100;
+    transition: transform 0.65s ease-in-out;
+}
+.auth-card.signup-mode .overlay-wrap {
+    transform: translateX(-100%);
+}
+
+.overlay {
+    background: linear-gradient(135deg, #43c87e 0%, var(--blue) 100%);
+    position: relative;
+    left: -100%;
+    width: 200%; height: 100%;
+    transition: transform 0.65s ease-in-out;
+}
+.auth-card.signup-mode .overlay {
+    transform: translateX(50%);
+}
+
+.overlay-panel {
+    position: absolute;
+    top: 0; height: 100%; width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 32px;
+    text-align: center;
+    color: #fff;
+    transition: transform 0.65s ease-in-out;
+}
+.overlay-panel h2 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+.overlay-panel p  { font-size: 13px; opacity: 0.9; margin-bottom: 22px; line-height: 1.6; }
+.overlay-panel .btn-ghost {
+    padding: 10px 36px;
+    border-radius: 20px;
+    border: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.overlay-panel .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+/* Left panel = "Welcome Back" shown when signup-mode */
+.ovl-left  { right: 50%; transform: translateX(-20%); }
+.auth-card.signup-mode .ovl-left { transform: translateX(0); }
+
+/* Right panel = "Hello Friend" shown by default */
+.ovl-right { left: 50%; transform: translateX(0); }
+.auth-card.signup-mode .ovl-right { transform: translateX(20%); }
+
+/* ── MOBILE ── */
+@media (max-width: 580px) {
+    .overlay-wrap { display: none; }
+    .form-panel {
+        left: 0 !important;
+        width: 100% !important;
+        transform: none !important;
+        position: absolute; top: 0;
+        transition: opacity 0.4s;
+    }
+    .panel-signin { opacity: 1; z-index: 2; position: relative; pointer-events: all; }
+    .panel-signup { opacity: 0; z-index: 1; pointer-events: none; }
+    .auth-card.signup-mode .panel-signin { opacity: 0; z-index: 1; pointer-events: none; position: absolute; }
+    .auth-card.signup-mode .panel-signup { opacity: 1; z-index: 2; pointer-events: all; position: relative; animation: none; }
+    .mobile-switch { display: block; }
+    .auth-card { min-height: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="auth-card" id="authCard">
+
+    <!-- ██ SIGN IN ██ -->
+    <div class="form-panel panel-signin">
+        <form id="signinForm" onsubmit="return false;">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Sign in to your ShikshaFlow account</p>
+
+            <input type="email"    id="si-email"    placeholder="Email address" autocomplete="email" required>
+            <input type="password" id="si-password" placeholder="Password"      autocomplete="current-password" required>
+
+            <a href="/pages/forgot.html" class="link">Forgot your password?</a>
+
+            <div class="msg" id="si-msg"></div>
+            <button type="button" class="btn" id="signinBtn">Sign In</button>
+
+            <p class="mobile-switch">
+                No account? <a href="#" id="mobileToSignup">Sign Up</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- ██ SIGN UP ██ -->
+    <div class="form-panel panel-signup">
+        <form id="signupForm" onsubmit="return false;">
+            <h1>Create Account</h1>
+            <p class="subtitle">Join ShikshaFlow — it's free!</p>
+
+            <input type="text"     id="su-name"     placeholder="Full Name"              autocomplete="name">
+            <input type="email"    id="su-email"    placeholder="Email address"          autocomplete="email" required>
+            <input type="password" id="su-password" placeholder="Password (min 6 chars)" autocomplete="new-password" required>
+            <input type="password" id="su-confirm"  placeholder="Confirm Password"       autocomplete="new-password" required>
+
+            <div class="msg" id="su-msg"></div>
+            <button type="button" class="btn" id="signupBtn">Sign Up</button>
+
+            <p class="mobile-switch">
+                Have an account? <a href="#" id="mobileToSignin">Sign In</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- ██ OVERLAY ██ -->
+    <div class="overlay-wrap">
+        <div class="overlay">
+            <!-- Left panel (shown in signup-mode) -->
+            <div class="overlay-panel ovl-left">
+                <h2>Welcome Back!</h2>
+                <p>Already have an account?<br>Click below to sign in.</p>
+                <button type="button" class="btn-ghost" id="ovlToSignin">Sign In</button>
+            </div>
+            <!-- Right panel (shown by default) -->
+            <div class="overlay-panel ovl-right">
+                <h2>Hello, Friend!</h2>
+                <p>New here? Create a free account<br>and start learning today.</p>
+                <button type="button" class="btn-ghost" id="ovlToSignup">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /auth-card -->
+
+<!-- ██ SUPABASE CDN — no build step needed ██ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ═══════════════════════════════════════
+   1. SUPABASE INIT
+═══════════════════════════════════════ */
+const SUPABASE_URL  = 'https://uqrqxmezugzxsuazcptk.supabase.co';
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVxcnF4bWV6dWd6eHN1YXpjcHRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwOTc2NjIsImV4cCI6MjA4OTY3MzY2Mn0.dObHLCkTSjjZsH5E4ARb0grLbPV6yOahEN6I1N46-Lg';
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ═══════════════════════════════════════
+   2. PANEL TOGGLE
+═══════════════════════════════════════ */
+const authCard = document.getElementById('authCard');
+
+function showSignup() {
+    authCard.classList.add('signup-mode');
+    document.title = 'Create Account | ShikshaFlow';
+}
+function showSignin() {
+    authCard.classList.remove('signup-mode');
+    document.title = 'Sign In | ShikshaFlow';
+}
+
+document.getElementById('ovlToSignup').addEventListener('click', showSignup);
+document.getElementById('ovlToSignin').addEventListener('click', showSignin);
+document.getElementById('mobileToSignup').addEventListener('click', e => { e.preventDefault(); showSignup(); });
+document.getElementById('mobileToSignin').addEventListener('click', e => { e.preventDefault(); showSignin(); });
+
+/* ═══════════════════════════════════════
+   3. MESSAGE HELPER
+═══════════════════════════════════════ */
+function msg(id, text, color = 'red') {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.style.color = color;
+}
+
+/* ═══════════════════════════════════════
+   4. SIGN UP
+═══════════════════════════════════════ */
+document.getElementById('signupBtn').addEventListener('click', async () => {
+    const name     = document.getElementById('su-name').value.trim();
+    const email    = document.getElementById('su-email').value.trim();
+    const password = document.getElementById('su-password').value.trim();
+    const confirm  = document.getElementById('su-confirm').value.trim();
+
+    msg('su-msg', '');
+
+    if (!email)               return msg('su-msg', '❌ Email is required.');
+    if (!password)            return msg('su-msg', '❌ Password is required.');
+    if (password.length < 6)  return msg('su-msg', '❌ Password must be at least 6 characters.');
+    if (password !== confirm)  return msg('su-msg', '❌ Passwords do not match.');
+
+    msg('su-msg', 'Creating account…', '#555');
+    document.getElementById('signupBtn').disabled = true;
+
+    const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: name || email.split('@')[0] } }
+    });
+
+    document.getElementById('signupBtn').disabled = false;
+
+    if (error) {
+        msg('su-msg', '❌ ' + error.message);
+    } else {
+        msg('su-msg', `✅ Success! Check ${email} for your verification link.`, 'green');
+        document.getElementById('su-name').value = '';
+        document.getElementById('su-email').value = '';
+        document.getElementById('su-password').value = '';
+        document.getElementById('su-confirm').value = '';
+    }
+});
+
+/* ═══════════════════════════════════════
+   5. SIGN IN
+═══════════════════════════════════════ */
+document.getElementById('signinBtn').addEventListener('click', async () => {
+    const email    = document.getElementById('si-email').value.trim();
+    const password = document.getElementById('si-password').value.trim();
+
+    msg('si-msg', '');
+
+    if (!email || !password) return msg('si-msg', '❌ Please fill in all fields.');
+
+    msg('si-msg', 'Signing in…', '#555');
+    document.getElementById('signinBtn').disabled = true;
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+    document.getElementById('signinBtn').disabled = false;
+
+    if (error) {
+        msg('si-msg', '❌ ' + error.message);
+    } else {
+        msg('si-msg', '✅ Logged in! Redirecting…', 'green');
+        setTimeout(() => window.location.href = '/', 1200);
+    }
+});
+
+/* ═══════════════════════════════════════
+   6. ENTER KEY SUPPORT
+═══════════════════════════════════════ */
+document.getElementById('signinForm').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('signinBtn').click();
+});
+document.getElementById('signupForm').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('signupBtn').click();
+});
+</script>
+</body>
+</html>

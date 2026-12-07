@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shikshaflow.vercel.app/sitemap.xml
